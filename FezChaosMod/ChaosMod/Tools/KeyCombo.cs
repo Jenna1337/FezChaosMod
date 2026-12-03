@@ -68,7 +68,13 @@ namespace FezGame
                 {
                     ModifierKeys |= mod;
                 }
-                else if (!int.TryParse(token, out _) && Enum.TryParse<Keys>(token, ignoreCase: true, out Keys key))
+                else if (int.TryParse(token, out int num))
+                {
+                    MainKey = num >= 0 && num <= 9
+                    ? Keys.D0 + num
+                    : (Keys)num;
+                }
+                else if (Enum.TryParse(token, ignoreCase: true, out Keys key))
                 {
                     MainKey = key;
                 }
@@ -211,6 +217,7 @@ namespace FezGame
     {
         public static bool IsModifier(this Keys key)
         {
+#pragma warning disable IDE0010 // Add missing cases
             switch (key)
             {
             case Keys.LeftShift:
@@ -225,6 +232,7 @@ namespace FezGame
             default:
                 return false;
             }
+#pragma warning restore IDE0010 // Add missing cases
         }
     }
 }
