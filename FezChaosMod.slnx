@@ -1,8 +1,6 @@
 <Solution>
-  <Configurations>
-    <Platform Name="Any CPU" />
-  </Configurations>
-  <Project Path="FezChaosMod/FezChaosMod.csproj">
-    <Platform Project="Any CPU" />
-  </Project>
+  <Folder Name="/Solution Items/">
+    <File Path=".editorconfig" />
+  </Folder>
+  <Project Path="FezChaosMod/FezChaosMod.csproj" />
 </Solution>
