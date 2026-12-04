@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework.Input;
+using Microsoft.Xna.Framework.Input;
 using System;
 using System.Collections.Generic;
 using System.Reflection;
@@ -9,8 +9,32 @@ namespace FezGame
     {
         private Keys MainKey { get; }
         private KeyModifiers ModifierKeys { get; }
-        private bool wasPressed = false;
-        public bool IsPressed => GetIsPressed();
+        private bool justPressed = false;
+        private bool wasMainKeyPressed = false;
+        /// <summary>
+        /// Returns true if the key was just pressed. <br />
+        /// Note this does not indicate if the key is held down.
+        /// </summary>
+        /// <remarks>
+        /// Note: this <b><u>must</u></b> be called each frame as it has the side effect of determining if the key was down on the previous update. <br />
+        /// We could work around this by using KeyboardStateManager, but we'd need an instance for that.
+        /// </remarks>
+        public bool IsPressed
+        {
+            get
+            {
+                if (MainKey == Keys.None)
+                {
+                    return false;
+                }
+                KeyboardState keyboardState = Keyboard.GetState();
+                bool mainKeyDown = keyboardState.IsKeyDown(MainKey);
+                justPressed = mainKeyDown && !wasMainKeyPressed && GetActiveModifiers(keyboardState) == ModifierKeys;
+                wasMainKeyPressed = mainKeyDown;
+
+                return justPressed;
+            }
+        }
 
         public override string ToString()
         {
@@ -80,20 +104,7 @@ namespace FezGame
                 }
             }
         }
-        private bool GetIsPressed()
-        {
-            if (MainKey == Keys.None)
-            {
-                return false;
-            }
 
-            KeyboardState keyboardState = Keyboard.GetState();
-            bool isDown = keyboardState.IsKeyDown(MainKey) && GetActiveModifiers(keyboardState) == ModifierKeys;
-            bool justPressed = isDown && !wasPressed;
-            wasPressed = isDown;
-
-            return justPressed;
-        }
         private static KeyModifiers GetActiveModifiers(KeyboardState state)
         {
             KeyModifiers active = KeyModifiers.None;
@@ -121,7 +132,7 @@ namespace FezGame
             return active;
         }
         private static readonly HashSet<Keys> PressedNonModifiers = [];
-        public static bool GetPressedCombo(out KeyCombo hotkey)
+        public static bool TryGetPressedCombo(out KeyCombo hotkey)
         {
             //TODO maybe use this method to add a button to the GUI to change the keybind? 
             KeyboardState keyboardState = Keyboard.GetState();
