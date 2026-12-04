@@ -1,4 +1,4 @@
-﻿using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -23,12 +23,12 @@ namespace FezGame
 
             public bool IsPressed()
             {
+                bool pressed = false;
                 foreach (var combo in KeyCombos)
                 {
-                    if (combo.IsPressed)
-                        return true;
+                    pressed |= combo.IsPressed;
                 }
-                return false;
+                return pressed;
             }
         }
         private static readonly Dictionary<string, Hotkey> _hotkeys = [];
